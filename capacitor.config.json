@@ -1,6 +1,6 @@
 {
-  "appId": "com.mishkat.app",
-  "appName": "MISHKAT",
+  "appId": "com.midrar.app",
+  "appName": "Midrar",
   "webDir": "dist",
   "server": {
     "androidScheme": "https"

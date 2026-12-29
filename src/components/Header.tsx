@@ -63,7 +63,7 @@ export function Header({ activeTab, onSelectTab, theme, onToggleTheme }: HeaderP
             onClick={() => handleSelect('home')}
             className="font-quran shrink-0 whitespace-nowrap text-2xl font-bold leading-none text-emerald-900 transition-colors hover:text-amber-700 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-amber-500 rounded dark:text-amber-300 dark:hover:text-amber-200"
           >
-            مشكاة
+            مِدْرَار
           </button>
 
           {/* Zone 2: Concise single-line desktop nav links */}
@@ -164,7 +164,7 @@ export function Header({ activeTab, onSelectTab, theme, onToggleTheme }: HeaderP
             onClick={(e) => e.stopPropagation()}
           >
             <p className="mb-3 text-xs font-semibold text-emerald-950/60 dark:text-emerald-200/60">
-              أقسام مشكاة الإضافية
+              أقسام مِدْرَار الإضافية
             </p>
             {MOBILE_MORE_ITEMS.map((item) => {
               const Icon = item.icon;

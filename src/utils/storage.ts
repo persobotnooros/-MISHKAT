@@ -5,7 +5,9 @@ import type {
   FastingScheduleSettings,
   HabitItem,
   KhatmaSettings,
+  TafsirId,
 } from '../types';
+import { DEFAULT_QALUN_RECITER_ID } from '../data/reciters';
 import { createNewKhatma } from './khatmaEngine';
 import { getDateKey } from './prayerMath';
 
@@ -23,6 +25,10 @@ export interface StoredAppState {
   prayerChecks: Record<string, string[]>;
   bookmark: BookmarkInfo | null;
   quranFontSize: number;
+  selectedTafsir: TafsirId;
+  showTafsir: boolean;
+  tajweedEnabled: boolean;
+  selectedQalunReciterId: string;
   adhkarProgress: Record<string, Record<string, number>>;
   tasbihCount: number;
   tasbihTotalToday: Record<string, number>;
@@ -127,6 +133,10 @@ export const DEFAULT_STATE: StoredAppState = {
     updatedAt: new Date().toISOString(),
   },
   quranFontSize: 28,
+  selectedTafsir: 'muyassar',
+  showTafsir: true,
+  tajweedEnabled: false,
+  selectedQalunReciterId: DEFAULT_QALUN_RECITER_ID,
   adhkarProgress: {},
   tasbihCount: 0,
   tasbihTotalToday: {},

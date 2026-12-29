@@ -52,6 +52,54 @@ export interface AyahItem {
   numberInSurah: number;
   text: string;
   tafsir?: string;
+  tajweedText?: string;
+}
+
+export type TafsirId =
+  | 'muyassar'
+  | 'saddi'
+  | 'jalalayn'
+  | 'ibn_kathir'
+  | 'qurtubi'
+  | 'baghawi'
+  | 'waseet'
+  | 'tabari';
+
+export interface TafsirOption {
+  id: TafsirId;
+  nameAr: string;
+  authorAr: string;
+  shortNoteAr: string;
+  provider: 'alquran_cloud' | 'quran_com';
+  editionKey: string;
+  offlineAvailable?: boolean;
+}
+
+export interface QalunReciter {
+  id: string;
+  nameAr: string;
+  styleAr: string;
+  server: string;
+  totalSurahs: number;
+}
+
+export type TajweedCategoryId =
+  | 'nun_tanween'
+  | 'mim_sakinah'
+  | 'madd'
+  | 'qalqalah_other'
+  | 'qalun_usool';
+
+export interface TajweedRuleItem {
+  id: string;
+  category: TajweedCategoryId;
+  titleAr: string;
+  lettersAr?: string;
+  harakatAr?: string;
+  colorKey?: string;
+  summaryAr: string;
+  exampleAr: string;
+  exampleNoteAr: string;
 }
 
 export type AdhkarCategory = 'morning' | 'evening' | 'after_prayer' | 'sleep';

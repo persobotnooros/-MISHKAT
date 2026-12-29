@@ -1,4 +1,5 @@
-import type { AyahItem, SurahMeta } from '../types';
+import type { AyahItem, SurahMeta, TafsirId, TafsirOption } from '../types';
+import { alignTafsirToAyahs, stripHtmlToText, stripLeadingBasmalah } from '../utils/tajweedParser';
 
 export const OFFLINE_SURAH_NUMBERS = new Set([1, 93, 94, 97, 103, 108, 112, 113, 114]);
 
@@ -264,7 +265,7 @@ export const DAILY_VERSES: DailyReflectionVerse[] = [
     surahNumber: 24,
     ayahNumber: 35,
     text: 'اللَّهُ نُورُ السَّمَاوَاتِ وَالْأَرْضِ مَثَلُ نُورِهِ كَمِشْكَاةٍ فِيهَا مِصْبَاحٌ',
-    tafsir: 'سمّيت «مشكاة» تيمّناً بهذه الآية الكريمة؛ فالمشكاة كوّة النور التي يُضاء بها قلب المؤمن بالإيمان والقرآن.',
+    tafsir: 'المشكاة كوّة النور التي يُضاء بها قلب المؤمن بالإيمان والقرآن الكريم، فيسري أثره مِدْرَاراً في حياته.',
   },
   {
     surahNameAr: 'الشرح',
@@ -289,50 +290,223 @@ export const DAILY_VERSES: DailyReflectionVerse[] = [
   },
 ];
 
+export const TAFSIR_OPTIONS: TafsirOption[] = [
+  {
+    id: 'muyassar',
+    nameAr: 'التفسير الميسّر',
+    authorAr: 'مجمع الملك فهد',
+    shortNoteAr: 'واضح ومختصر ومناسب للقراءة اليومية',
+    provider: 'alquran_cloud',
+    editionKey: 'ar.muyassar',
+    offlineAvailable: true,
+  },
+  {
+    id: 'saddi',
+    nameAr: 'تفسير السعدي',
+    authorAr: 'الشيخ عبدالرحمن السعدي',
+    shortNoteAr: 'تيسير الكريم الرحمن بأسلوب تربوي لطيف',
+    provider: 'quran_com',
+    editionKey: '91',
+  },
+  {
+    id: 'jalalayn',
+    nameAr: 'تفسير الجلالين',
+    authorAr: 'المحلي والسيوطي',
+    shortNoteAr: 'عبارة موجزة جامعة لبيان المعنى والإعراب',
+    provider: 'alquran_cloud',
+    editionKey: 'ar.jalalayn',
+  },
+  {
+    id: 'ibn_kathir',
+    nameAr: 'تفسير ابن كثير',
+    authorAr: 'الحافظ ابن كثير',
+    shortNoteAr: 'التفسير بالمأثور مع الآيات والأحاديث',
+    provider: 'quran_com',
+    editionKey: '14',
+  },
+  {
+    id: 'qurtubi',
+    nameAr: 'تفسير القرطبي',
+    authorAr: 'الإمام القرطبي (مالكي)',
+    shortNoteAr: 'الجامع لأحكام القرآن والفقه المالكي',
+    provider: 'alquran_cloud',
+    editionKey: 'ar.qurtubi',
+  },
+  {
+    id: 'baghawi',
+    nameAr: 'تفسير البغوي',
+    authorAr: 'الإمام البغوي',
+    shortNoteAr: 'معالم التنزيل — متوسط ومتوازن بالمأثور',
+    provider: 'alquran_cloud',
+    editionKey: 'ar.baghawi',
+  },
+  {
+    id: 'waseet',
+    nameAr: 'التفسير الوسيط',
+    authorAr: 'د. محمد سيد طنطاوي',
+    shortNoteAr: 'تفسير عصري سلس البيان والتقسيم',
+    provider: 'alquran_cloud',
+    editionKey: 'ar.waseet',
+  },
+  {
+    id: 'tabari',
+    nameAr: 'تفسير الطبري',
+    authorAr: 'الإمام ابن جرير الطبري',
+    shortNoteAr: 'جامع البيان عن تأويل آي القرآن',
+    provider: 'quran_com',
+    editionKey: '15',
+  },
+];
+
+export function getTafsirOption(id: TafsirId): TafsirOption {
+  return TAFSIR_OPTIONS.find((t) => t.id === id) ?? TAFSIR_OPTIONS[0];
+}
+
+// Lightweight in-memory caches so toggling Tafsirs or Tajweed is instant
+const surahTextCache = new Map<number, AyahItem[]>();
+const tafsirCache = new Map<string, Record<number, string>>();
+const tajweedCache = new Map<number, Record<number, string>>();
+
+async function fetchJsonWithTimeout<T>(url: string, timeoutMs = 8000): Promise<T> {
+  const controller = new AbortController();
+  const timer = window.setTimeout(() => controller.abort(), timeoutMs);
+  try {
+    const res = await fetch(url, { signal: controller.signal });
+    if (!res.ok) throw new Error(`HTTP ${res.status}`);
+    return (await res.json()) as T;
+  } finally {
+    window.clearTimeout(timer);
+  }
+}
+
+export async function fetchTafsirMap(
+  surahNumber: number,
+  tafsirId: TafsirId
+): Promise<Record<number, string>> {
+  const cacheKey = `${surahNumber}:${tafsirId}`;
+  const cached = tafsirCache.get(cacheKey);
+  if (cached) return cached;
+
+  const option = getTafsirOption(tafsirId);
+  const map: Record<number, string> = {};
+
+  if (option.provider === 'alquran_cloud') {
+    const payload = await fetchJsonWithTimeout<{
+      data?: { ayahs?: Array<{ numberInSurah: number; text: string }> };
+    }>(`https://api.alquran.cloud/v1/surah/${surahNumber}/${option.editionKey}`);
+    const list = payload.data?.ayahs ?? [];
+    for (const item of list) {
+      const cleaned = stripHtmlToText(item.text);
+      if (cleaned) map[item.numberInSurah] = cleaned;
+    }
+  } else {
+    const payload = await fetchJsonWithTimeout<{
+      tafsirs?: Array<{ verse_key: string; text: string }>;
+    }>(`https://api.quran.com/api/v4/tafsirs/${option.editionKey}/by_chapter/${surahNumber}?per_page=300`);
+    const list = payload.tafsirs ?? [];
+    for (const item of list) {
+      const parts = item.verse_key.split(':');
+      const ayahNum = Number(parts[1]);
+      const cleaned = stripHtmlToText(item.text);
+      if (Number.isFinite(ayahNum) && cleaned) {
+        map[ayahNum] = cleaned;
+      }
+    }
+  }
+
+  if (Object.keys(map).length === 0) {
+    throw new Error('Empty tafsir response');
+  }
+  tafsirCache.set(cacheKey, map);
+  return map;
+}
+
+export async function fetchTajweedMap(surahNumber: number): Promise<Record<number, string>> {
+  const cached = tajweedCache.get(surahNumber);
+  if (cached) return cached;
+
+  const payload = await fetchJsonWithTimeout<{
+    data?: { ayahs?: Array<{ numberInSurah: number; text: string }> };
+  }>(`https://api.alquran.cloud/v1/surah/${surahNumber}/quran-tajweed`);
+
+  const map: Record<number, string> = {};
+  for (const item of payload.data?.ayahs ?? []) {
+    map[item.numberInSurah] = item.text;
+  }
+
+  if (Object.keys(map).length === 0) {
+    throw new Error('Empty tajweed response');
+  }
+  tajweedCache.set(surahNumber, map);
+  return map;
+}
+
 /**
- * Fetches full Surah text in Riwayat Qalun 'an Nafi' (quran-qalun) with Tafsir Al-Muyassar
- * from Al-Quran Cloud API, falling back to offline bundled data if unavailable.
+ * Loads a surah's base verses (offline Qalun text immediately when bundled, else API).
  */
 export async function fetchSurahWithTafsir(
-  surahNumber: number
-): Promise<{ ayahs: AyahItem[]; source: 'api' | 'offline'; errorMessage?: string }> {
+  surahNumber: number,
+  tafsirId: TafsirId = 'muyassar'
+): Promise<{
+  ayahs: AyahItem[];
+  source: 'api' | 'offline';
+  tafsirSource: 'api' | 'offline';
+  errorMessage?: string;
+  tafsirWarning?: string;
+}> {
   const offline = OFFLINE_SURAHS[surahNumber];
+  let baseAyahs: AyahItem[] | null = offline ? offline.map((a) => ({ ...a })) : (surahTextCache.get(surahNumber)?.map((a) => ({ ...a })) ?? null);
+  let source: 'api' | 'offline' = offline ? 'offline' : 'api';
+
+  if (!baseAyahs) {
+    try {
+      const payload = await fetchJsonWithTimeout<{
+        data?: { ayahs?: Array<{ numberInSurah: number; text: string }> };
+      }>(`https://api.alquran.cloud/v1/surah/${surahNumber}/quran-simple`);
+      const textEdition = payload.data?.ayahs ?? [];
+      if (textEdition.length === 0) throw new Error('Empty surah response');
+      baseAyahs = textEdition
+        .map((a) => ({
+          numberInSurah: a.numberInSurah,
+          text: stripLeadingBasmalah(a.text, surahNumber),
+        }))
+        .filter((a) => a.text.trim().length > 0);
+      surahTextCache.set(surahNumber, baseAyahs);
+      source = 'api';
+    } catch {
+      return {
+        ayahs: [],
+        source: 'offline',
+        tafsirSource: 'offline',
+        errorMessage:
+          'تعذّر تحميل هذه السورة حالياً بدون اتصال بالإنترنت. يمكنك قراءة السور المتوفرة دون اتصال (الفاتحة، الضحى، الشرح، القدر، العصر، الكوثر، المعوذات).',
+      };
+    }
+  }
+
+  // If offline Qalun + default Muyassar, use bundled tafsir immediately with zero network wait
+  if (offline && tafsirId === 'muyassar') {
+    return { ayahs: baseAyahs, source: 'offline', tafsirSource: 'offline' };
+  }
+
   try {
-    const controller = new AbortController();
-    const timer = window.setTimeout(() => controller.abort(), 7000);
-    const res = await fetch(
-      `https://api.alquran.cloud/v1/surah/${surahNumber}/editions/quran-simple,ar.muyassar`,
-      { signal: controller.signal }
-    );
-    window.clearTimeout(timer);
-
-    if (!res.ok) throw new Error(`HTTP ${res.status}`);
-    const payload = (await res.json()) as {
-      data?: Array<{
-        edition?: { identifier?: string };
-        ayahs?: Array<{ numberInSurah: number; text: string }>;
-      }>;
-    };
-
-    const textEdition = payload.data?.[0]?.ayahs;
-    const tafsirEdition = payload.data?.[1]?.ayahs;
-    if (!textEdition || textEdition.length === 0) throw new Error('Empty payload');
-
-    const ayahs: AyahItem[] = textEdition.map((a, idx) => ({
-      numberInSurah: a.numberInSurah,
-      text: a.text.replace(/^بِسْمِ اللَّهِ الرَّحْمَٰنِ الرَّحِيمِ\s*/u, surahNumber === 1 ? 'بِسْمِ اللَّهِ الرَّحْمَٰنِ الرَّحِيمِ' : ''),
-      tafsir: tafsirEdition?.[idx]?.text,
-    })).filter((a) => a.text.trim().length > 0);
-
-    return { ayahs, source: 'api' };
+    const map = await fetchTafsirMap(surahNumber, tafsirId);
+    const aligned = alignTafsirToAyahs(surahNumber, baseAyahs, map, Boolean(offline));
+    return { ayahs: aligned, source, tafsirSource: 'api' };
   } catch {
     if (offline) {
-      return { ayahs: offline, source: 'offline' };
+      return {
+        ayahs: baseAyahs,
+        source: 'offline',
+        tafsirSource: 'offline',
+        tafsirWarning: `تعذّر تحميل «${getTafsirOption(tafsirId).nameAr}» حالياً، يتم عرض التفسير الميسّر المحفوظ محلياً.`,
+      };
     }
     return {
-      ayahs: [],
-      source: 'offline',
-      errorMessage: 'تعذّر تحميل هذه السورة حالياً بدون اتصال بالإنترنت. يمكنك قراءة السور المتوفرة دون اتصال (الفاتحة، الضحى، الشرح، القدر، العصر، الكوثر، المعوذات).',
+      ayahs: baseAyahs,
+      source,
+      tafsirSource: 'offline',
+      tafsirWarning: `تعذّر تحميل «${getTafsirOption(tafsirId).nameAr}» حالياً. تأكد من الاتصال بالإنترنت أو اختر التفسير الميسّر.`,
     };
   }
 }

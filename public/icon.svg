@@ -44,11 +44,11 @@
   <!-- Lantern Base -->
   <path d="M 236 302 L 276 302 L 270 318 L 242 318 Z" fill="url(#goldGrad)" />
 
-  <!-- Arabic Calligraphy "مشكاة" at bottom -->
+  <!-- Arabic Calligraphy "مِدْرَار" at bottom -->
   <text x="256" y="425" text-anchor="middle" font-family="'Amiri', 'Cairo', serif" font-size="42" font-weight="bold" fill="url(#goldGrad)" letter-spacing="2">
-    مِشْكَاة
+    مِدْرَار
   </text>
   <text x="256" y="455" text-anchor="middle" font-family="'Plus Jakarta Sans', sans-serif" font-size="14" font-weight="600" fill="#93c5fd" letter-spacing="4">
-    MISHKAT
+    MIDRAR
   </text>
 </svg>

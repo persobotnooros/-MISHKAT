@@ -223,7 +223,7 @@ export function HomeView({
                 className="flex h-10 w-full items-center justify-center gap-2 rounded-xl bg-amber-500 px-4 text-xs font-bold text-[#04150f] transition-colors hover:bg-amber-400 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white"
               >
                 <Download className="h-3.5 w-3.5" />
-                <span>{isInstallable ? 'تثبيت تطبيق مشكاة' : 'تثبيت على iPhone / iPad'}</span>
+                <span>{isInstallable ? 'تثبيت تطبيق مِدْرَار' : 'تثبيت على iPhone / iPad'}</span>
               </button>
             )}
           </div>
@@ -530,12 +530,12 @@ export function HomeView({
         >
           <div className="w-full max-w-sm space-y-4 rounded-2xl border border-emerald-950/15 bg-white p-6 text-emerald-950 dark:border-emerald-800 dark:bg-[#072118] dark:text-emerald-50">
             <h3 id="ios-install-title" className="text-lg font-bold">
-              تثبيت مشكاة على iPhone / iPad
+              تثبيت مِدْرَار على iPhone / iPad
             </h3>
             <ol className="list-decimal space-y-2 ps-5 text-sm leading-6 text-emerald-950/80 dark:text-emerald-100/80">
               <li>اضغط على زر المشاركة (Share) في شريط Safari.</li>
               <li>مرّر للأسفل واختر «إضافة إلى الشاشة الرئيسية».</li>
-              <li>اضغط «إضافة» ليظهر مشكاة كتطبيق مستقل.</li>
+              <li>اضغط «إضافة» ليظهر مِدْرَار كتطبيق مستقل.</li>
             </ol>
             <button
               type="button"

@@ -23,6 +23,7 @@ import type {
   KhatmaGoalPreset,
   PrayerName,
   QuranReminderPrefs,
+  TafsirId,
 } from './types';
 import { getUpcomingFastingOccasions } from './utils/fastingEngine';
 import {
@@ -191,6 +192,22 @@ export default function App() {
 
   const handleChangeFontSize = (quranFontSize: number) => {
     setState((prev) => ({ ...prev, quranFontSize }));
+  };
+
+  const handleSelectTafsir = (selectedTafsir: TafsirId) => {
+    setState((prev) => ({ ...prev, selectedTafsir, showTafsir: true }));
+  };
+
+  const handleToggleShowTafsir = (showTafsir: boolean) => {
+    setState((prev) => ({ ...prev, showTafsir }));
+  };
+
+  const handleToggleTajweed = () => {
+    setState((prev) => ({ ...prev, tajweedEnabled: !prev.tajweedEnabled }));
+  };
+
+  const handleSelectQalunReciter = (selectedQalunReciterId: string) => {
+    setState((prev) => ({ ...prev, selectedQalunReciterId }));
   };
 
   const handleIncrementDhikr = (dhikrId: string, target: number) => {
@@ -618,6 +635,14 @@ export default function App() {
             onSaveBookmark={handleSaveBookmark}
             fontSize={state.quranFontSize}
             onChangeFontSize={handleChangeFontSize}
+            selectedTafsir={state.selectedTafsir}
+            onSelectTafsir={handleSelectTafsir}
+            showTafsir={state.showTafsir}
+            onToggleShowTafsir={handleToggleShowTafsir}
+            tajweedEnabled={state.tajweedEnabled}
+            onToggleTajweed={handleToggleTajweed}
+            selectedReciterId={state.selectedQalunReciterId}
+            onChangeReciter={handleSelectQalunReciter}
             initialSurahNumber={jumpSurahNumber}
             onClearInitialSurah={() => setJumpSurahNumber(null)}
             activeKhatma={activeKhatma}
@@ -696,7 +721,7 @@ export default function App() {
 
       <footer className="hidden border-t border-emerald-950/10 py-6 md:block dark:border-emerald-900/40">
         <div className="mx-auto flex max-w-6xl items-center justify-between px-6 text-xs text-emerald-950/60 dark:text-emerald-200/55">
-          <span>مشكاة — رفيقك اليومي للعبادة والتدبّر</span>
+          <span>مِدْرَار — رفيقك اليومي للعبادة والتدبّر</span>
           <span dir="ltr">Dev by Elayba Nizar – Tunisia</span>
         </div>
       </footer>

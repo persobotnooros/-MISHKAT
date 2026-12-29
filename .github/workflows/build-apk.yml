@@ -12,7 +12,7 @@ permissions:
 
 jobs:
   build-apk:
-    name: Build MISHKAT APK
+    name: Build Midrar APK
     runs-on: ubuntu-latest
 
     steps:
@@ -80,13 +80,13 @@ jobs:
 
       - name: Prepare APK filename
         run: |
-          cp android/app/build/outputs/apk/debug/app-debug.apk mishkat-debug.apk
+          cp android/app/build/outputs/apk/debug/app-debug.apk midrar-debug.apk
 
       - name: Upload APK artifact
         uses: actions/upload-artifact@v4
         with:
-          name: mishkat-android-apk
-          path: mishkat-debug.apk
+          name: midrar-android-apk
+          path: midrar-debug.apk
           retention-days: 90
 
       - name: Publish APK to GitHub Releases
@@ -94,9 +94,9 @@ jobs:
         uses: softprops/action-gh-release@v2
         with:
           tag_name: latest-apk
-          name: MISHKAT Android APK (Latest)
+          name: Midrar Android APK (Latest)
           body: Automatically built Android APK (debug build) from the latest commit.
-          files: mishkat-debug.apk
+          files: midrar-debug.apk
           prerelease: true
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
