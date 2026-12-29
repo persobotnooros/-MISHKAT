@@ -8,6 +8,20 @@
     --font-quran: 'Amiri', 'Traditional Arabic', serif;
     --color-emerald-primary: #064e3b;
     --color-gold-accent: #d97706;
+    --safe-top: env(safe-area-inset-top, 0px);
+    --safe-bottom: env(safe-area-inset-bottom, 0px);
+    --safe-left: env(safe-area-inset-left, 0px);
+    --safe-right: env(safe-area-inset-right, 0px);
+  }
+
+  html,
+  body {
+    background-color: #f6f7f4;
+  }
+
+  html.dark,
+  html.dark body {
+    background-color: #04150f;
   }
 
   body {

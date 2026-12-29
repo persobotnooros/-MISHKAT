@@ -4,6 +4,7 @@ import {
   Compass,
   Heart,
   Home,
+  Info,
   LayoutGrid,
   ListChecks,
   Moon,
@@ -18,6 +19,7 @@ interface HeaderProps {
   onSelectTab: (tab: ActiveTab) => void;
   theme: 'dark' | 'light';
   onToggleTheme: () => void;
+  onOpenAbout: () => void;
 }
 
 const DESKTOP_NAV_ITEMS: Array<{ id: ActiveTab; label: string; icon: typeof Home }> = [
@@ -43,7 +45,7 @@ const MOBILE_MORE_ITEMS: Array<{ id: ActiveTab; label: string; icon: typeof Home
   { id: 'habits', label: 'العادات والحديث', icon: ListChecks },
 ];
 
-export function Header({ activeTab, onSelectTab, theme, onToggleTheme }: HeaderProps) {
+export function Header({ activeTab, onSelectTab, theme, onToggleTheme, onOpenAbout }: HeaderProps) {
   const [moreOpen, setMoreOpen] = useState(false);
   const isMoreActive = MOBILE_MORE_ITEMS.some((i) => i.id === activeTab);
 
@@ -52,11 +54,16 @@ export function Header({ activeTab, onSelectTab, theme, onToggleTheme }: HeaderP
     onSelectTab(tab);
   };
 
+  const handleOpenAbout = () => {
+    setMoreOpen(false);
+    onOpenAbout();
+  };
+
   return (
     <>
-      {/* Clean single-row 3-zone top bar */}
-      <header className="sticky top-0 z-30 h-14 border-b border-emerald-950/10 bg-[#f6f7f4]/90 backdrop-blur-md dark:border-emerald-900/50 dark:bg-[#04150f]/90">
-        <div className="mx-auto flex h-full max-w-6xl items-center justify-between gap-6 px-4 sm:px-6">
+      {/* Clean single-row 3-zone top bar with safe-area clearance */}
+      <header className="sticky top-0 z-30 border-b border-emerald-950/10 bg-[#f6f7f4]/90 pt-[env(safe-area-inset-top)] ps-[env(safe-area-inset-left)] pe-[env(safe-area-inset-right)] backdrop-blur-md dark:border-emerald-900/50 dark:bg-[#04150f]/90">
+        <div className="mx-auto flex h-14 max-w-6xl items-center justify-between gap-4 px-4 sm:gap-6 sm:px-6">
           {/* Zone 1: Brand wordmark */}
           <button
             type="button"
@@ -97,8 +104,17 @@ export function Header({ activeTab, onSelectTab, theme, onToggleTheme }: HeaderP
             })}
           </nav>
 
-          {/* Zone 3: Theme toggle */}
-          <div className="flex shrink-0 items-center">
+          {/* Zone 3: About & Theme toggle */}
+          <div className="flex shrink-0 items-center gap-2">
+            <button
+              type="button"
+              onClick={handleOpenAbout}
+              aria-label="عن التطبيق والمطوّر"
+              title="عن التطبيق والمطوّر"
+              className="flex min-h-[40px] min-w-[40px] items-center justify-center rounded-lg border border-emerald-950/12 bg-white text-emerald-900 transition-colors hover:bg-emerald-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-amber-500 dark:border-emerald-800/70 dark:bg-[#08241a] dark:text-emerald-200 dark:hover:bg-[#0d3326] dark:hover:text-amber-300"
+            >
+              <Info className="h-[18px] w-[18px]" />
+            </button>
             <button
               type="button"
               onClick={onToggleTheme}
@@ -111,10 +127,10 @@ export function Header({ activeTab, onSelectTab, theme, onToggleTheme }: HeaderP
         </div>
       </header>
 
-      {/* Mobile bottom tab bar (60px + 56px header = 116px <= 15% of 844px) */}
+      {/* Mobile bottom tab bar with system navigation bar safe-area clearance */}
       <nav
         aria-label="التنقل السفلي"
-        className="fixed inset-x-0 bottom-0 z-30 border-t border-emerald-950/10 bg-[#f6f7f4]/95 backdrop-blur-md md:hidden dark:border-emerald-900/60 dark:bg-[#04150f]/95"
+        className="fixed inset-x-0 bottom-0 z-30 border-t border-emerald-950/10 bg-[#f6f7f4]/95 pb-[env(safe-area-inset-bottom)] ps-[env(safe-area-inset-left)] pe-[env(safe-area-inset-right)] backdrop-blur-md md:hidden dark:border-emerald-900/60 dark:bg-[#04150f]/95"
       >
         <div className="grid h-[60px] grid-cols-5 items-center">
           {MOBILE_PRIMARY_ITEMS.map((item) => {
@@ -160,7 +176,7 @@ export function Header({ activeTab, onSelectTab, theme, onToggleTheme }: HeaderP
           onClick={() => setMoreOpen(false)}
         >
           <div
-            className="w-full rounded-t-2xl border-t border-emerald-950/10 bg-white p-5 pb-20 space-y-2 dark:border-emerald-800 dark:bg-[#072118]"
+            className="w-full rounded-t-2xl border-t border-emerald-950/10 bg-white pt-5 pb-[calc(5rem+env(safe-area-inset-bottom))] ps-[max(1.25rem,env(safe-area-inset-left))] pe-[max(1.25rem,env(safe-area-inset-right))] space-y-2 dark:border-emerald-800 dark:bg-[#072118]"
             onClick={(e) => e.stopPropagation()}
           >
             <p className="mb-3 text-xs font-semibold text-emerald-950/60 dark:text-emerald-200/60">
@@ -185,6 +201,16 @@ export function Header({ activeTab, onSelectTab, theme, onToggleTheme }: HeaderP
                 </button>
               );
             })}
+            <div className="border-t border-emerald-950/10 pt-2 dark:border-emerald-800/70">
+              <button
+                type="button"
+                onClick={handleOpenAbout}
+                className="flex min-h-[48px] w-full items-center gap-3 rounded-xl px-4 text-sm font-semibold text-emerald-900 transition-colors hover:bg-emerald-950/5 dark:text-amber-300 dark:hover:bg-[#0d3326]"
+              >
+                <Info className="h-5 w-5" />
+                <span>عن المطوّر والتطبيق</span>
+              </button>
+            </div>
           </div>
         </div>
       )}

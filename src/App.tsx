@@ -1,4 +1,5 @@
 import { useEffect, useMemo, useState } from 'react';
+import { AboutModal } from './components/AboutModal';
 import { AdhkarView } from './components/AdhkarView';
 import { FastingDashboardView } from './components/FastingDashboardView';
 import { HabitsHadithView } from './components/HabitsHadithView';
@@ -48,6 +49,7 @@ export default function App() {
   const [now, setNow] = useState<Date>(() => new Date());
   const [geoStatus, setGeoStatus] = useState<string | null>(null);
   const [jumpSurahNumber, setJumpSurahNumber] = useState<number | null>(null);
+  const [aboutOpen, setAboutOpen] = useState(false);
   const isOnline = useOnlineStatus();
 
   // Persist state to localStorage (lossless v2 schema)
@@ -588,9 +590,10 @@ export default function App() {
         onSelectTab={setActiveTab}
         theme={state.theme}
         onToggleTheme={handleToggleTheme}
+        onOpenAbout={() => setAboutOpen(true)}
       />
 
-      <main className="mx-auto max-w-6xl px-4 pb-24 pt-6 sm:px-6 md:pb-12">
+      <main className="mx-auto max-w-6xl pb-[calc(6rem+env(safe-area-inset-bottom))] pt-6 ps-[max(1rem,env(safe-area-inset-left))] pe-[max(1rem,env(safe-area-inset-right))] sm:ps-[max(1.5rem,env(safe-area-inset-left))] sm:pe-[max(1.5rem,env(safe-area-inset-right))] md:pb-12">
         {!isOnline && (
           <div
             role="status"
@@ -721,10 +724,19 @@ export default function App() {
 
       <footer className="hidden border-t border-emerald-950/10 py-6 md:block dark:border-emerald-900/40">
         <div className="mx-auto flex max-w-6xl items-center justify-between px-6 text-xs text-emerald-950/60 dark:text-emerald-200/55">
-          <span>مِدْرَار — رفيقك اليومي للعبادة والتدبّر</span>
-          <span dir="ltr">Dev by Elayba Nizar – Tunisia</span>
+          <span>مِدْرَار — تطبيق مجاني صدقة جارية بإذن الله</span>
+          <button
+            type="button"
+            onClick={() => setAboutOpen(true)}
+            className="font-semibold underline-offset-4 transition-colors hover:text-emerald-900 hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-amber-500 rounded dark:hover:text-amber-300"
+            dir="ltr"
+          >
+            About · Elayba Nizar – Tunisia
+          </button>
         </div>
       </footer>
+
+      <AboutModal isOpen={aboutOpen} onClose={() => setAboutOpen(false)} />
     </div>
   );
 }
