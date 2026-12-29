@@ -1,0 +1,11 @@
+{
+  "appId": "com.mishkat.app",
+  "appName": "MISHKAT",
+  "webDir": "dist",
+  "server": {
+    "androidScheme": "https"
+  },
+  "android": {
+    "backgroundColor": "#04150f"
+  }
+}
